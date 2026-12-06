@@ -57,7 +57,7 @@ step will show an error.
 | `SMTP_USER` | The sending mailbox address |
 | `SMTP_APP_PASSWORD` | An **app password** for that mailbox (e.g. [Gmail app passwords](https://myaccount.google.com/apppasswords) — requires 2FA enabled on the Google account) |
 | `NOTIFY_EMAIL` | Where viewing-request notifications are sent (defaults to `SMTP_USER`) |
-| `SEND_CONFIRMATION` | `true` to also send the visitor an automatic confirmation email |
+| `SEND_CONFIRMATION` | `true` to also send the visitor an automatic confirmation email |.
 
 No secrets are committed — only `.env.example` is tracked; `.env` is gitignored.
 
