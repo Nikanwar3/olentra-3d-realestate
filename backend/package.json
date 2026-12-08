@@ -9,15 +9,13 @@
     "typecheck": "bun check"
   },
   "devDependencies": {
-    "@types/bun": "latest",
-    "@types/nodemailer": "^8.0.2"
+    "@types/bun": "latest"
   },
   "peerDependencies": {
     "typescript": "^7"
   },
   "dependencies": {
     "@elysiajs/cors": "^1.4.3",
-    "elysia": "^1.4.32",
-    "nodemailer": "^10.6.3"
+    "elysia": "^1.4.32"
   }
 }

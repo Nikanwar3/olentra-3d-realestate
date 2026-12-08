@@ -11,7 +11,7 @@ invented for the exercise.
 ## Stack
 
 - **Frontend:** Next.js (App Router) + React Three Fiber / drei / Three.js, Tailwind CSS, Zustand for app state — `frontend/`
-- **Backend:** Bun + Elysia, Nodemailer over SMTP — `backend/`
+- **Backend:** Bun + Elysia, email via the Resend API — `backend/`
 
 ## Monorepo layout
 
@@ -28,7 +28,7 @@ olentra-3d-realestate/
 ```bash
 cd backend
 bun install
-cp .env.example .env     # fill in SMTP_USER / SMTP_APP_PASSWORD, see below
+cp .env.example .env     # fill in RESEND_API_KEY / NOTIFY_EMAIL, see below
 bun run dev               # http://localhost:4000
 ```
 
@@ -41,7 +41,7 @@ cp .env.local.example .env.local   # NEXT_PUBLIC_API_URL=http://localhost:4000
 npm run dev                         # http://localhost:3000
 ```
 
-Open `http://localhost:3000`. With the backend not running (or SMTP not
+Open `http://localhost:3000`. With the backend not running (or Resend not
 configured), every other feature still works — only the contact form's send
 step will show an error.
 
@@ -53,11 +53,10 @@ step will show an error.
 |---|---|
 | `PORT` | Port the Elysia server listens on (default `4000`) |
 | `ALLOWED_ORIGIN` | CORS origin allowed to call the API (set to your deployed frontend URL in production) |
-| `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` | SMTP connection details |
-| `SMTP_USER` | The sending mailbox address |
-| `SMTP_APP_PASSWORD` | An **app password** for that mailbox (e.g. [Gmail app passwords](https://myaccount.google.com/apppasswords) — requires 2FA enabled on the Google account) |
-| `NOTIFY_EMAIL` | Where viewing-request notifications are sent (defaults to `SMTP_USER`) |
-| `SEND_CONFIRMATION` | `true` to also send the visitor an automatic confirmation email |.
+| `RESEND_API_KEY` | API key from [resend.com](https://resend.com) — email is sent over Resend's HTTPS API rather than raw SMTP, since several PaaS free tiers (Render included) block outbound SMTP connections entirely |
+| `RESEND_FROM` | Sender address (defaults to Resend's shared sandbox sender, `onboarding@resend.dev`, which works without verifying a domain) |
+| `NOTIFY_EMAIL` | Where viewing-request notifications are sent. **In Resend sandbox mode (no verified domain), this must be the email address you signed up to Resend with** — sandbox mode can only deliver to that address |
+| `SEND_CONFIRMATION` | `true` to also send the visitor an automatic confirmation email. Requires a verified sending domain in Resend (sandbox mode only delivers to `NOTIFY_EMAIL`), so leave this `false` unless you've verified a domain |
 
 No secrets are committed — only `.env.example` is tracked; `.env` is gitignored.
 
@@ -74,7 +73,7 @@ No secrets are committed — only `.env.example` is tracked; `.env` is gitignore
 3. **Floor view** — a top-down 3D layout of that floor's apartments; hover/tap a unit for a quick card (type, area, beds, baths, balconies, availability).
 4. **Apartment plan** — an SVG floor plan with labelled rooms and key numbers, plus "360° room tour" and "Book a viewing".
 5. **360° room tour** — drag to look around a panoramic room; tabs switch between rooms (Living + Kitchen, Primary Bedroom, and Bathroom for larger units).
-6. **Book a viewing** — a modal form (name, email, phone, preferred date, message) available from anywhere in the experience; submits to the Elysia backend, which sends a real email over SMTP.
+6. **Book a viewing** — a modal form (name, email, phone, preferred date, message) available from anywhere in the experience; submits to the Elysia backend, which sends a real email via the Resend API.
 
 Nice-to-haves implemented: a Day / Sunset / Night lighting switch (changes sun position, sky, and adds stars at night), a loading screen (drei's `<Loader />`), and an automatic confirmation email to the visitor (opt-in via `SEND_CONFIRMATION`).
 
@@ -89,7 +88,7 @@ No external 3D models, photos, or HDRIs are used. Everything is generated in cod
 ## Deployment
 
 - **Frontend (Vercel):** import `frontend/` as the project root, set `NEXT_PUBLIC_API_URL` to your deployed backend URL.
-- **Backend (Render / Railway / Fly.io):** deploy `backend/` as a Bun service (`bun install && bun run start`), set the SMTP and `ALLOWED_ORIGIN` env vars from the table above (`ALLOWED_ORIGIN` should be your Vercel URL).
+- **Backend (Render):** a Docker-based [`backend/render.yaml`](backend/render.yaml) blueprint is included. In the Render dashboard, choose **New → Blueprint**, point it at this repo, and Render will build `backend/Dockerfile` (a Bun image) automatically. Fill in the `RESEND_API_KEY`, `NOTIFY_EMAIL`, and `ALLOWED_ORIGIN` env vars it prompts for (`ALLOWED_ORIGIN` should be your Vercel URL). Railway/Fly.io work too — same Dockerfile, or `bun install && bun run start` directly on a Bun buildpack.
 
 ## Known limitations / what's next
 
