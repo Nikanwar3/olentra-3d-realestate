@@ -56,10 +56,17 @@ export async function sendViewingRequestEmail(req: ViewingRequest) {
   });
 
   if (process.env.SEND_CONFIRMATION === "true") {
-    await sendViaResend({
-      to: req.email,
-      subject: "We received your viewing request — Aurelia Heights",
-      text: `Hi ${req.name},\n\nThanks for requesting a viewing at Aurelia Heights for ${req.preferredDate}. Our sales team will reach out shortly to confirm your appointment.\n\n— Aurelia Heights`,
-    });
+    try {
+      await sendViaResend({
+        to: req.email,
+        subject: "We received your viewing request — Aurelia Heights",
+        text: `Hi ${req.name},\n\nThanks for requesting a viewing at Aurelia Heights for ${req.preferredDate}. Our sales team will reach out shortly to confirm your appointment.\n\n— Aurelia Heights`,
+      });
+    } catch (err) {
+      // Non-fatal: in Resend sandbox mode (no verified domain), this only succeeds when
+      // req.email happens to match the account owner's address. The notification email
+      // above is the one that matters for the booking flow, so don't fail the request over it.
+      console.error("Failed to send visitor confirmation email (non-fatal)", err);
+    }
   }
 }
